@@ -12,6 +12,7 @@
   <img alt="Tailwind CSS 4" src="https://img.shields.io/badge/Tailwind_CSS-4-06b6d4?logo=tailwindcss&logoColor=white">
   <img alt="Supabase" src="https://img.shields.io/badge/Supabase-Postgres_%2B_pgvector-3ecf8e?logo=supabase&logoColor=white">
   <img alt="Inngest" src="https://img.shields.io/badge/Jobs-Inngest-6366f1">
+  <a href="LICENSE"><img alt="License: All rights reserved" src="https://img.shields.io/badge/License-All_rights_reserved-c0392b"></a>
 </p>
 
 <p>
@@ -142,6 +143,10 @@ every part in detail.
 | Hosting | Netlify |
 
 ## Getting started
+
+> [!CAUTION]
+> This code is not open source. The steps below are for people who have the
+> copyright holder's written permission to run it. See [License](#license).
 
 ### Requirements
 
@@ -368,6 +373,15 @@ the checks before and after, and how to roll back.
 | [Quality and boundaries](docs/quality/quality-and-boundaries.md) | What is measured and how |
 | [Security review](docs/quality/security-review.md) | Findings and fixes |
 | [Project status](docs/operations/project-status.md) | Known limitations and next steps |
+
+## License
+
+Copyright © 2026 [Mouaz7](https://github.com/Mouaz7). **All rights reserved.**
+
+This repository is published for viewing only. You may not copy, modify,
+distribute or use any part of it, for a company or anyone else, commercially or
+not, or use it to train AI models, without written permission. Forking it on
+GitHub does not give you those rights. The full terms are in [LICENSE](LICENSE).
 
 ---
 
