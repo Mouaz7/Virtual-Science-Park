@@ -1,0 +1,582 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/*
+ * Blue Science Park theme (C1).
+ *
+ * Every colour is a token below; components use the Tailwind names
+ * (bg-background, text-muted-foreground, bg-primary ...), so a screen picks the
+ * theme up without changes. Two themes: light (white and sea blue, the
+ * default) and dark (deep sea slate, not black). <html> carries the reader's choice as a
+ * `.light` or `.dark` class (lib/theme, components/theme-toggle.tsx); the same
+ * class forces one mode for any subtree (the /design page shows both side by
+ * side). Without a class the device setting decides.
+ */
+@custom-variant dark {
+  &:where(.dark, .dark *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:not(.light, .light *)) {
+      @slot;
+    }
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  /* Status tones: text colour plus a soft background. Always used with words, never colour alone. */
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-simulated: var(--simulated);
+  --color-simulated-soft: var(--simulated-soft);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+  --shadow-card: var(--card-shadow);
+}
+
+/* Type scale: text-display (page hero), text-title (page h1), text-heading (section h2). */
+@theme {
+  --text-display: 2.25rem;
+  --text-display--line-height: 1.15;
+  --text-display--letter-spacing: -0.025em;
+  --text-display--font-weight: 500;
+  --text-title: 2.125rem;
+  --text-title--line-height: 1.25;
+  --text-title--letter-spacing: -0.03em;
+  --text-title--font-weight: 500;
+  --text-heading: 1.125rem;
+  --text-heading--line-height: 1.4;
+  --text-heading--letter-spacing: -0.01em;
+  --text-heading--font-weight: 500;
+
+  /*
+   * Motion (polish pass). Short and calm: things arrive, they do not perform.
+   *   animate-rise   content entering (cards, sections, list rows)
+   *   animate-fade   a whole page or panel appearing
+   *   animate-pop    something small the reader just caused (a badge, a saved tick)
+   *   animate-slide-down  a menu, a notice, an expanding panel
+   * Group entrances: put `stagger` on the parent; its children rise one after another.
+   * Everything stops for readers who ask for reduced motion (see the base layer).
+   */
+  --ease-out-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --animate-rise: rise 420ms var(--ease-out-soft) both;
+  --animate-fade: fade 280ms ease-out both;
+  --animate-pop: pop 240ms var(--ease-out-soft) both;
+  --animate-slide-down: slide-down 220ms var(--ease-out-soft) both;
+  --animate-shimmer: shimmer 1.6s ease-in-out infinite;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes pop {
+    0% {
+      opacity: 0;
+      transform: scale(0.92);
+    }
+    60% {
+      opacity: 1;
+      transform: scale(1.03);
+    }
+    100% {
+      transform: none;
+    }
+  }
+  @keyframes slide-down {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  /* The landing hero's liquid shape and its floating cards. */
+  --animate-morph: morph 14s ease-in-out infinite alternate;
+  --animate-spin-slow: spin 18s linear infinite;
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-twinkle: twinkle 5s ease-in-out infinite alternate;
+  @keyframes morph {
+    0% {
+      border-radius: 46% 54% 58% 42% / 52% 44% 56% 48%;
+      transform: rotate(0deg) scale(1);
+    }
+    33% {
+      border-radius: 58% 42% 40% 60% / 44% 58% 42% 56%;
+      transform: rotate(8deg) scale(1.03);
+    }
+    66% {
+      border-radius: 40% 60% 54% 46% / 60% 40% 60% 40%;
+      transform: rotate(-6deg) scale(0.98);
+    }
+    100% {
+      border-radius: 54% 46% 44% 56% / 46% 56% 44% 54%;
+      transform: rotate(4deg) scale(1.02);
+    }
+  }
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+  @keyframes twinkle {
+    from {
+      opacity: 0.35;
+    }
+    to {
+      opacity: 0.9;
+    }
+  }
+  @keyframes shimmer {
+    0% {
+      background-position: 100% 0;
+    }
+    100% {
+      background-position: -100% 0;
+    }
+  }
+}
+
+/* Children rise one after another (first ten staggered, the rest with the tenth). */
+@utility stagger {
+  & > * {
+    animation: var(--animate-rise);
+  }
+  & > :nth-child(2) { animation-delay: 45ms; }
+  & > :nth-child(3) { animation-delay: 90ms; }
+  & > :nth-child(4) { animation-delay: 135ms; }
+  & > :nth-child(5) { animation-delay: 180ms; }
+  & > :nth-child(6) { animation-delay: 225ms; }
+  & > :nth-child(7) { animation-delay: 270ms; }
+  & > :nth-child(8) { animation-delay: 315ms; }
+  & > :nth-child(9) { animation-delay: 360ms; }
+  & > :nth-child(n + 10) { animation-delay: 405ms; }
+}
+
+/* A card or row that can be clicked: lifts a little on hover and keyboard focus. */
+@utility lift {
+  transition:
+    transform 180ms var(--ease-out-soft),
+    box-shadow 180ms var(--ease-out-soft),
+    border-color 180ms ease-out;
+  &:hover,
+  &:focus-within {
+    transform: translateY(-2px);
+    /* Added to Tailwind's ring shadows, so a ring or focus ring survives the lift. */
+    box-shadow:
+      var(--tw-inset-shadow, 0 0 #0000), var(--tw-inset-ring-shadow, 0 0 #0000), var(--tw-ring-offset-shadow, 0 0 #0000),
+      var(--tw-ring-shadow, 0 0 #0000), 0 6px 20px -8px oklch(0.3 0.08 260 / 0.25);
+    border-color: color-mix(in oklab, var(--primary) 35%, var(--border));
+  }
+}
+
+/* A press feels like a press. */
+@utility press {
+  transition: transform 120ms ease-out;
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+:root,
+.light,
+.dark {
+  color-scheme: light;
+  --radius: 0.75rem;
+
+  /*
+   * Light: white, with the sea blue of the Blekinge coast as the one strong
+   * colour and a deep teal beside it. Text and primary pass WCAG AA on white.
+   */
+  --background: oklch(0.992 0.003 240);
+  --foreground: oklch(0.21 0.03 255);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.21 0.03 255);
+  --card-shadow: 0 1px 2px 0 oklch(0.35 0.05 250 / 0.06), 0 8px 24px -12px oklch(0.35 0.08 245 / 0.14);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.21 0.03 255);
+  /* Sea blue: about 5.6:1 with white text. */
+  --primary: oklch(0.5 0.15 252);
+  --primary-foreground: oklch(0.99 0.003 240);
+  --secondary: oklch(0.96 0.015 240);
+  --secondary-foreground: oklch(0.3 0.07 252);
+  --muted: oklch(0.965 0.007 240);
+  --muted-foreground: oklch(0.47 0.025 252);
+  --accent: oklch(0.95 0.025 235);
+  --accent-foreground: oklch(0.3 0.09 252);
+  --destructive: oklch(0.53 0.2 27);
+  --border: oklch(0.915 0.01 245);
+  --input: oklch(0.8 0.015 245);
+  --ring: oklch(0.56 0.15 248);
+  /* Deep teal: about 5:1 with white text. */
+  --brand: oklch(0.5 0.1 205);
+  --brand-foreground: oklch(0.99 0.003 240);
+
+  --success: oklch(0.47 0.12 155);
+  --success-soft: oklch(0.955 0.04 155);
+  --warning: oklch(0.5 0.11 65);
+  --warning-soft: oklch(0.965 0.05 85);
+  --info: oklch(0.47 0.1 222);
+  --info-soft: oklch(0.955 0.03 222);
+  --simulated: oklch(0.48 0.15 300);
+  --simulated-soft: oklch(0.955 0.035 300);
+
+  --chart-1: oklch(0.5 0.15 252);
+  --chart-2: oklch(0.6 0.1 200);
+  --chart-3: oklch(0.72 0.14 75);
+  --chart-4: oklch(0.55 0.15 305);
+  --chart-5: oklch(0.62 0.17 30);
+
+  --sidebar: oklch(0.975 0.006 240);
+  --sidebar-foreground: oklch(0.21 0.03 255);
+  --sidebar-primary: oklch(0.5 0.15 252);
+  --sidebar-primary-foreground: oklch(0.99 0.003 240);
+  --sidebar-accent: oklch(0.95 0.025 235);
+  --sidebar-accent-foreground: oklch(0.3 0.09 252);
+  --sidebar-border: oklch(0.915 0.01 245);
+  --sidebar-ring: oklch(0.56 0.15 248);
+
+  /* Page decoration, per theme: the soft light behind the page and the landing hero. */
+  --page-glow:
+    radial-gradient(60% 45% at 0% -8%, oklch(0.9 0.06 235 / 0.55), transparent),
+    radial-gradient(45% 38% at 100% -4%, oklch(0.93 0.06 195 / 0.5), transparent);
+  --hero-glow:
+    radial-gradient(60% 55% at 12% 0%, oklch(0.88 0.07 235 / 0.75), transparent),
+    radial-gradient(50% 45% at 92% 8%, oklch(0.92 0.07 195 / 0.7), transparent),
+    radial-gradient(40% 40% at 50% 100%, oklch(0.95 0.05 80 / 0.55), transparent);
+  --beam-track: oklch(0.5 0.1 250 / 0.14);
+  --card-hover-ring: color-mix(in oklab, var(--primary) 28%, transparent);
+  --hero-shadow: oklch(0.45 0.12 250 / 0.35);
+
+  @variant dark {
+    color-scheme: dark;
+
+    /*
+     * Dark: soft deep-sea slate, never black. Low glare for long reading:
+     * surfaces step up gently (page, card, popover), text is a soft white
+     * rather than pure white, and the sea blue and teal come back pale and
+     * calm. Every text colour keeps at least 5:1 contrast.
+     */
+    --background: oklch(0.29 0.02 252);
+    --foreground: oklch(0.93 0.01 248);
+    --card: oklch(0.325 0.022 252);
+    --card-foreground: oklch(0.93 0.01 248);
+    --card-shadow: 0 1px 0 0 oklch(1 0 0 / 0.04) inset, 0 12px 32px -24px oklch(0.15 0.03 255 / 0.55);
+    --popover: oklch(0.35 0.024 252);
+    --popover-foreground: oklch(0.93 0.01 248);
+    /* Pale sea blue with dark text: about 8:1. */
+    --primary: oklch(0.79 0.085 236);
+    --primary-foreground: oklch(0.25 0.035 252);
+    --secondary: oklch(0.37 0.026 252);
+    --secondary-foreground: oklch(0.92 0.01 248);
+    --muted: oklch(0.35 0.022 252);
+    --muted-foreground: oklch(0.78 0.018 248);
+    --accent: oklch(0.39 0.03 248);
+    --accent-foreground: oklch(0.94 0.01 248);
+    --destructive: oklch(0.76 0.14 22);
+    --border: oklch(0.93 0.02 248 / 10%);
+    --input: oklch(0.93 0.02 248 / 18%);
+    --ring: oklch(0.8 0.09 225);
+    --brand: oklch(0.8 0.08 200);
+    --brand-foreground: oklch(0.25 0.035 252);
+
+    --success: oklch(0.83 0.11 155);
+    --success-soft: oklch(0.41 0.05 160);
+    --warning: oklch(0.86 0.1 80);
+    --warning-soft: oklch(0.43 0.05 70);
+    --info: oklch(0.84 0.08 222);
+    --info-soft: oklch(0.41 0.045 228);
+    --simulated: oklch(0.84 0.09 300);
+    --simulated-soft: oklch(0.42 0.06 300);
+
+    --chart-1: oklch(0.76 0.1 240);
+    --chart-2: oklch(0.78 0.085 195);
+    --chart-3: oklch(0.83 0.11 80);
+    --chart-4: oklch(0.76 0.11 305);
+    --chart-5: oklch(0.76 0.13 30);
+
+    --sidebar: oklch(0.31 0.021 252);
+    --sidebar-foreground: oklch(0.93 0.01 248);
+    --sidebar-primary: oklch(0.79 0.085 236);
+    --sidebar-primary-foreground: oklch(0.25 0.035 252);
+    --sidebar-accent: oklch(0.39 0.03 248);
+    --sidebar-accent-foreground: oklch(0.94 0.01 248);
+    --sidebar-border: oklch(0.93 0.02 248 / 11%);
+    --sidebar-ring: oklch(0.8 0.09 225);
+
+    --page-glow:
+      radial-gradient(55% 40% at 8% -5%, oklch(0.4 0.05 240 / 0.45), transparent),
+      radial-gradient(45% 35% at 100% 0%, oklch(0.4 0.04 195 / 0.35), transparent),
+      radial-gradient(1px 1px at 20px 30px, oklch(1 0 0 / 0.14), transparent),
+      radial-gradient(1px 1px at 140px 90px, oklch(1 0 0 / 0.1), transparent),
+      radial-gradient(1.5px 1.5px at 230px 170px, oklch(1 0 0 / 0.12), transparent);
+    --hero-glow:
+      radial-gradient(60% 55% at 12% 0%, oklch(0.42 0.06 240 / 0.7), transparent),
+      radial-gradient(50% 45% at 95% 10%, oklch(0.42 0.05 195 / 0.5), transparent),
+      radial-gradient(45% 40% at 50% 100%, oklch(0.38 0.04 80 / 0.3), transparent);
+    --beam-track: oklch(1 0 0 / 0.12);
+    --card-hover-ring: oklch(0.8 0.09 225 / 0.3);
+    --hero-shadow: oklch(0.79 0.085 236 / 0.45);
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring;
+  }
+  html {
+    @apply font-sans;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-heading;
+    text-wrap: balance;
+  }
+  /* Keyboard focus is always visible. Components with their own ring set outline-none. */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--primary) 22%, transparent);
+  }
+  html {
+    scroll-behavior: smooth;
+    /* The header is sticky: jump links land below it. */
+    scroll-padding-top: 6.5rem;
+  }
+  /* Readers who ask for less motion get none: no entrances, no lifts, no smooth scroll. */
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-delay: 0ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/*
+ * The landing page (app/page.tsx, [data-landing]): the site header floats over
+ * the hero, transparent, with pill buttons. Unlayered, so it wins over the
+ * header's own utility classes. Every other page keeps the normal header, and
+ * the header stays the page's one banner landmark.
+ */
+/* Switching theme fades the colours over instead of flashing (set for a moment by the theme toggle). */
+html.theme-fade,
+html.theme-fade *,
+html.theme-fade *::before,
+html.theme-fade *::after {
+  transition:
+    background-color 320ms ease,
+    color 320ms ease,
+    border-color 320ms ease,
+    fill 320ms ease,
+    stroke 320ms ease !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html.theme-fade,
+  html.theme-fade * {
+    transition: none !important;
+  }
+}
+
+/* The Copilot button floats at the bottom right: keep the footer's links clear of it. */
+body:has([data-testid="copilot-launcher"]) [data-site-footer] {
+  padding-bottom: 4.5rem;
+}
+body:has([data-landing]) [data-site-header] {
+  position: absolute;
+  top: 0.5rem;
+  left: 0;
+  right: 0;
+  background: transparent;
+  border: 0;
+  backdrop-filter: none;
+}
+body:has([data-landing]) [data-site-header] > div {
+  padding: 0.75rem 1.25rem;
+}
+body:has([data-landing]) [data-site-header] [data-slot="button"] {
+  border-radius: 9999px;
+  padding-inline: 1rem;
+}
+@media (min-width: 40rem) {
+  body:has([data-landing]) [data-site-header] {
+    top: 1rem;
+  }
+}
+
+/* Landing: the sources strip slides past slowly; it stops while hovered. */
+.landing-marquee {
+  animation: landing-marquee 38s linear infinite;
+}
+.landing-marquee:hover {
+  animation-play-state: paused;
+}
+@keyframes landing-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Landing: a beam of light travels along the line through the three steps. */
+.landing-beam {
+  background:
+    linear-gradient(90deg, transparent, oklch(0.85 0.12 215), oklch(0.85 0.1 75), transparent) 0 0 / 35% 100% no-repeat,
+    linear-gradient(90deg, transparent, var(--beam-track) 15%, var(--beam-track) 85%, transparent);
+  animation: landing-beam 4.5s ease-in-out infinite;
+}
+@keyframes landing-beam {
+  from {
+    background-position: -40% 0, 0 0;
+  }
+  to {
+    background-position: 140% 0, 0 0;
+  }
+}
+
+/* Landing: sections rise into view as they scroll in (browsers with scroll-driven animations; others show them at once). */
+@supports (animation-timeline: view()) {
+  .reveal {
+    animation: landing-reveal linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 22%;
+  }
+}
+@keyframes landing-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/*
+ * The look on every page: a soft light behind the page (sea blue and teal in
+ * the light theme; purple light and faint stars in the dark one), cards that
+ * catch the pointer's light (components/pointer-glow.tsx sets --mx/--my), and
+ * cards that rise in as they scroll into view.
+ */
+body {
+  background-color: var(--background);
+  background-image: var(--page-glow);
+  background-size: 100% 100%, 100% 100%, 300px 260px, 300px 260px, 300px 260px;
+  background-attachment: fixed;
+}
+/* The landing hero's own light. */
+.landing-hero {
+  background-image: var(--hero-glow);
+}
+/* The sign-in page's brand side: deep sea blue in the light theme, a softer
+   night blue in the dark one. White text stays above 5.7:1 on every stop. */
+.brand-panel {
+  color: #fff;
+  background-color: #0b4fa8;
+  background-image:
+    radial-gradient(120% 80% at 100% 0%, rgb(159 231 239 / 0.3), transparent 60%),
+    linear-gradient(150deg, #0a4596 0%, #0d58b0 55%, #0b6f86 100%);
+  box-shadow: 0 30px 60px -30px rgb(11 79 168 / 0.55);
+}
+.dark .brand-panel {
+  background-color: oklch(0.36 0.06 250);
+  background-image:
+    radial-gradient(120% 80% at 100% 0%, oklch(0.8 0.08 200 / 0.16), transparent 60%),
+    linear-gradient(150deg, oklch(0.34 0.055 255) 0%, oklch(0.38 0.065 245) 55%, oklch(0.4 0.06 215) 100%);
+  box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.5);
+}
+[data-slot="card"],
+[data-glow] {
+  background-image: radial-gradient(420px circle at var(--mx, -999px) var(--my, -999px), oklch(0.78 0.11 225 / 0.09), transparent 45%);
+}
+[data-slot="card"] {
+  transition: box-shadow 200ms ease-out;
+}
+[data-slot="card"]:hover {
+  --tw-ring-color: var(--card-hover-ring);
+}
+@supports (animation-timeline: view()) {
+  main [data-slot="card"] {
+    animation: landing-reveal linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 18%;
+  }
+}
